@@ -4,10 +4,6 @@ import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-import board
-import busio
-import adafruit_dht
-import adafruit_ssd1306
 from PIL import Image, ImageDraw, ImageFont
 
 # --- Configurações do Sensor e Display OLED ---
@@ -17,13 +13,22 @@ GPIO_PIN = os.environ.get('GPIO_PIN', '4')
 # Porta onde o container expõe a última leitura para a rede local.
 HTTP_PORT = int(os.environ.get('HTTP_PORT', 8084))
 
-pin = getattr(board, f"D{GPIO_PIN}")
-
+# Fora da Raspberry Pi não há GPIO: o app sobe mesmo assim, apenas com o endpoint HTTP.
 # use_pulseio=False é necessário em Linux/Raspberry Pi: o backend "pulseio" só existe em placas CircuitPython nativas.
-if SENSOR_TYPE == '22':
-    sensor = adafruit_dht.DHT22(pin, use_pulseio=False)
-else:
-    sensor = adafruit_dht.DHT11(pin, use_pulseio=False)
+try:
+    import board
+    import busio
+    import adafruit_dht
+    import adafruit_ssd1306
+
+    pin = getattr(board, f"D{GPIO_PIN}")
+    if SENSOR_TYPE == '22':
+        sensor = adafruit_dht.DHT22(pin, use_pulseio=False)
+    else:
+        sensor = adafruit_dht.DHT11(pin, use_pulseio=False)
+except Exception as e:
+    print(f"Sensor indisponível, rodando sem hardware: {e}")
+    sensor = None
 
 width = 128
 height = 64
@@ -93,6 +98,10 @@ def ler_sensor(max_tentativas=5):
         time.sleep(2)
     return None, None
 
+
+# Sem sensor, só mantém o processo vivo para o servidor HTTP continuar respondendo.
+while sensor is None:
+    time.sleep(60)
 
 while True:
     umidade, temperatura = ler_sensor()

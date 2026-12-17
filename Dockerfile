@@ -1,5 +1,5 @@
 # Usando uma imagem leve de Python para Raspberry Pi (arquitetura ARM)
-FROM python:3.9-slim-buster
+FROM python:3.11-slim-bookworm
 
 # Define o diretório de trabalho dentro do container
 WORKDIR /app
@@ -35,10 +35,10 @@ ENV SENSOR_TYPE=11
 ENV GPIO_PIN=4
 # Porta onde a leitura é publicada em JSON para o container do dashboard
 # (consumida via HOME_CLIMATE_URL no server.js)
-ENV HTTP_PORT=8080
+ENV HTTP_PORT=8084
 
 # Documenta a porta usada para servir as leituras na rede local
-EXPOSE 8080
+EXPOSE 8084
 
 # Comando para rodar a aplicação
 # -u garante que o log do python saia em tempo real no console do Docker
