@@ -19,6 +19,7 @@ RUN apt-get update && apt-get install -y \
     python3-numpy \
     libgpiod2 \
     python3-venv \
+    build-essential \
     && rm -rf /var/lib/apt/lists/*
 
 # Copia o arquivo de requisitos primeiro para aproveitar o cache do Docker
